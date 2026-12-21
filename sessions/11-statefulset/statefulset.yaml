@@ -1,0 +1,53 @@
+# Session 11 tutorial: a StatefulSet with a headless Service and one volume per Pod.
+# Each Pod appends its own name to its own volume, then serves it over HTTP.
+#   kubectl apply -f sessions/11-statefulset/statefulset.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: echo
+spec:
+  clusterIP: None # headless: a DNS name per Pod, no load balancing
+  selector:
+    app: echo
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: echo
+spec:
+  serviceName: echo # the headless Service that gives each Pod its DNS name
+  replicas: 3
+  selector:
+    matchLabels:
+      app: echo
+  template:
+    metadata:
+      labels:
+        app: echo
+    spec:
+      containers:
+        - name: echo
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - echo "$(date) $(hostname)" >> /data/log.txt && exec httpd -f -p 8080 -h /data
+          readinessProbe:
+            httpGet:
+              path: /log.txt
+              port: 8080
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates: # one PVC per Pod: data-echo-0, data-echo-1, ...
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 50Mi

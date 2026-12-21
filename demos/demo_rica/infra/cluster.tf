@@ -7,6 +7,7 @@ locals {
 
 resource "minikube_cluster" "cluster" {
   cluster_name = local.name
+  driver       = local.driver
   nodes        = local.nodes
   addons       = local.addons
 }

@@ -1,0 +1,14 @@
+**/.git
+**/.venv
+**/__pycache__
+**/*.pyc
+**/node_modules
+**/.next
+**/coverage
+**/.vscode
+**/.idea
+**/*.swp
+**/.DS_Store
+**/.env
+**/*.pem
+**/*.key
